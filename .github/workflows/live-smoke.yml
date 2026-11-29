@@ -99,7 +99,7 @@ jobs:
             sleep 8
           done
           curl --fail --location --silent --show-error --max-time 15 "https://vuelosrd.pages.dev/robots.txt" | grep -q 'User-agent'
-      - name: Verify 40 canonical URLs and all 35 airport pages on Cloudflare
+      - name: Verify 45 canonical URLs and all 35 airport pages on Cloudflare
         shell: bash
         run: |
           set -euo pipefail
@@ -127,7 +127,8 @@ jobs:
           root=ET.fromstring(Path('/tmp/vuelosrd-sitemap.xml').read_bytes())
           urls=[e.text for e in root.findall('.//s:loc',ns)]
           expected=[uri(lang) for lang in langs]+[uri(lang,code) for code in codes for lang in langs]
-          assert len(urls)==40 and set(urls)==set(expected),f'Cloudflare sitemap URLs wrong: {len(urls)}'
+          expected += [uri(lang)+'partners.html' for lang in langs]
+          assert len(urls)==45 and set(urls)==set(expected),f'Cloudflare sitemap URLs wrong: {len(urls)}'
           for lang in ('en','de','fr','ht'):
               html=Path(f'/tmp/vuelosrd-{lang}.html').read_text(encoding='utf-8')
               HTMLParser().feed(html)
@@ -153,5 +154,5 @@ jobs:
                   assert 'class="source missing"' in html or code in ('puj','sti','lrm'),'Missing-source disclosure: '+url
                   for alternate in langs:
                       assert 'hreflang="'+alternate+'" href="'+uri(alternate,code)+'"' in html,'Guide backlink: '+lang+' '+code+' '+alternate
-          print('Cloudflare SEO PASS: 40 sitemap URLs, 35 airport HTML pages, canonical, schema, local links and five-language reciprocity.')
+          print('Cloudflare SEO PASS: 45 sitemap URLs, 35 airport HTML pages, canonical, schema, local links and five-language reciprocity.')
           PY
