@@ -1,0 +1,18 @@
+{
+  "slug": "vuelosrd",
+  "name": "VuelosRD",
+  "headline": "Vuelos y aeropuertos\nde República Dominicana",
+  "subtitle": "Llegadas · Salidas · Información",
+  "bg": "#092442",
+  "accent": "#84d9ff",
+  "mark": "VR",
+  "public": ".",
+  "image": "social-card.png",
+  "pages": [
+    "index.html",
+    "de/index.html",
+    "en/index.html",
+    "fr/index.html",
+    "ht/index.html"
+  ]
+}
