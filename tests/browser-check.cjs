@@ -272,6 +272,8 @@ const {chromium} = require('playwright');
     const sourceTitles={es:'Llegadas y salidas',en:'Arrivals and departures',de:'Ankünfte und Abflüge',fr:'Arrivées et départs',ht:'Arive ak depa'};
     for(const [lang,title] of Object.entries(sourceTitles)){
       await page.goto(base+'?lang='+lang,{waitUntil:'domcontentloaded'});
+      await page.emulateMedia({reducedMotion:'reduce'});const up=page.locator('.back-to-top');await up.waitFor({state:'attached'});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await up.waitFor({state:'hidden'});await page.evaluate(()=>scrollTo({top:500,behavior:'instant'}));await up.waitFor({state:'visible'});const upRect=await up.boundingBox();await page.evaluate(()=>scrollTo({top:900,behavior:'instant'}));assert.deepEqual(await up.boundingBox(),upRect);await up.click();await page.waitForFunction(()=>scrollY===0);await up.waitFor({state:'hidden'});
+
       assert.equal(await page.locator('#boardTitle').innerText(),title);
       assert.equal(await page.locator('#boardRows').count(),0);
     }
