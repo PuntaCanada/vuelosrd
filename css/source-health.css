@@ -10,3 +10,5 @@
 .source-health-history ol{padding-left:19px;margin:7px 0}
 .airline-card .source-alternative{display:block;margin:8px 0;font-size:12px;font-weight:700}
 @media(max-width:500px){.source-health-panel{padding:13px}.source-health-head{display:block}.source-health-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.back-to-top{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:61;display:grid;place-items:center;width:48px;height:48px;padding:0;border:2px solid #fff;border-radius:50%;background:#092442;color:#fff;font:700 26px/1 system-ui;box-shadow:0 3px 12px #0004}.back-to-top[hidden]{display:none}.back-to-top:focus-visible{outline:3px solid #eecf86;outline-offset:3px}@media(max-width:900px){.back-to-top{bottom:calc(100px + env(safe-area-inset-bottom))}}
