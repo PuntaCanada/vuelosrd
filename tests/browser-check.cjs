@@ -20,6 +20,8 @@ const {chromium} = require('playwright');
       const path='/'+lang+'/airports/'+code+'/',url=new URL(path,base).href;
       const response=await guide.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
       assert.equal(response.status(),200,'public airport page status '+path);
+      const top=guide.locator('.back-to-top');await top.waitFor({state:'attached'});assert.equal(await top.count(),1);await guide.emulateMedia({reducedMotion:'reduce'});await guide.evaluate(()=>{document.body.style.minHeight=(innerHeight+900)+'px';scrollTo({top:0,behavior:'instant'})});await top.waitFor({state:'hidden'});await guide.evaluate(()=>scrollTo({top:399,behavior:'instant'}));assert.equal(await top.isVisible(),false);await guide.evaluate(()=>scrollTo({top:400,behavior:'instant'}));await top.waitFor({state:'visible'});assert.equal(await top.getAttribute('aria-label'),({de:'Nach oben',en:'Back to top',ht:'Monte anlè'})[lang]);await top.click();await guide.waitForFunction(()=>scrollY===0);await top.waitFor({state:'hidden'});await guide.evaluate(()=>document.body.style.removeProperty('min-height'));
+
       assert.equal(await guide.locator('html').getAttribute('lang'),lang,'public airport language');
       assert.equal(await guide.locator('link[rel="canonical"]').getAttribute('href'),new URL(path,'https://vuelosrd.pages.dev/').href,'public airport canonical');
       assert.equal(await guide.locator('link[rel="alternate"][hreflang]').count(),6,'public reciprocal language guide links');
