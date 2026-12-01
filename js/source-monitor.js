@@ -74,3 +74,5 @@ async function loadSourceHealth(){
 }
 // Defer dynamic loading until the existing inline VuelosRD app and its language state are ready.
 window.addEventListener('DOMContentLoaded',()=>loadSourceHealth(),{once:true});
+
+(()=>{const labels={es:'Volver arriba',de:'Nach oben',en:'Back to top',fr:'Retour en haut',ht:'Monte anlè'};const b=document.createElement('button');b.type='button';b.className='back-to-top';b.hidden=true;b.textContent='↑';document.body.append(b);const label=()=>{b.title=labels[document.documentElement.lang.split('-')[0]]||labels.en;b.setAttribute('aria-label',b.title)};new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});label();const update=()=>{b.hidden=scrollY<400};addEventListener('scroll',update,{passive:true});addEventListener('pageshow',update);update();b.onclick=()=>{const t=document.querySelector('h1')||document.body;if(!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');t.focus({preventScroll:true});scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}})();
