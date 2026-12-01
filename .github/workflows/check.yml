@@ -9,6 +9,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Audit artifact retention policy (advisory)
+        run: python3 .github/website-standards/check-policy.py .
       - name: Validate HTML markup and inline JS
         run: |
           python3 - <<'PY'
