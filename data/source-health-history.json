@@ -241,6 +241,26 @@
         "confirmed-missing": 0,
         "other-http": 0
       }
+    },
+    {
+      "checkedAt": "2026-12-15T05:25:14.112Z",
+      "monitorStatus": "partial-or-complete",
+      "total": 47,
+      "ok": 33,
+      "uncertain": 14,
+      "broken": 0,
+      "actionableAlertCount": 0,
+      "monitorLimitationCount": 14,
+      "warningCategories": {
+        "access-restricted": 11,
+        "temporary-server": 0,
+        "dns-failure": 0,
+        "tls-failure": 0,
+        "timeout": 0,
+        "network-error": 3,
+        "confirmed-missing": 0,
+        "other-http": 0
+      }
     }
   ]
 }
