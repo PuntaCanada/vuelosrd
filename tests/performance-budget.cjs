@@ -35,9 +35,10 @@ for(const lang of languages.filter(x=>x!=='es')){
  const path=lang+'/index.html',document=fs.readFileSync(path,'utf8');
  // Locale routes now provide the same complete application, not static guides.
  assert.ok(bytes(document)<250*1024,'Interactive locale exceeds same 250KiB budget '+path);
- const normalizeLocaleBody=s=>s.slice(s.indexOf('<style>')).replace(/^[\s\S]*?<\/head>/i,h=>h.replace(/<meta (?:property="og:(?:title|description|url)"|name="twitter:(?:title|description)") content="[^"]*">/g,'')).replace(/(<span id="project-network-label">)[^<]*(<\/span>)/g,'$1LOCALIZED$2').replace(/(<a id="project-network-link" href=")[^"]*(">)[^<]*(<\/a>)/g,'$1LOCALIZED$2LOCALIZED$3');
+ const normalizeLocaleBody=s=>s.slice(s.indexOf('<style>')).replace(/(<([a-z][a-z0-9]*)\b[^>]*\bdata-i="[^"]+"[^>]*>)[^<]*(<\/\2>)/gi,'$1LOCALIZED$3').replace(/href="\/(?:en\/|de\/|fr\/|ht\/)?airports\//g,'href="/airports/').replace(/^[\s\S]*?<\/head>/i,h=>h.replace(/<meta (?:property="og:(?:title|description|url)"|name="twitter:(?:title|description)") content="[^"]*">/g,'')).replace(/(<span id="project-network-label">)[^<]*(<\/span>)/g,'$1LOCALIZED$2').replace(/(<a id="project-network-link" href=")[^"]*(">)[^<]*(<\/a>)/g,'$1LOCALIZED$2LOCALIZED$3');
+ assert.equal(document.match(/<script>\s*[\s\S]*?<\/script>/)[0],html.match(/<script>\s*[\s\S]*?<\/script>/)[0],'identical interactive JavaScript '+path);
  assert.equal(normalizeLocaleBody(document),normalizeLocaleBody(html),'identical application body except localized static network link '+path);
- assert.ok(document.includes('id="project-network-link" href="/'+lang+'/partners.html"'),'localized static network link '+path);
+ assert.ok(document.includes('id="project-network-link" href="/'+lang+'/partners"'),'localized static network link '+path);
  const scripts=[...document.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)];
  assert.ok(scripts.length<=1,'same deferred dependency budget '+path);
  for(const script of scripts)assert.ok(script[0].includes(' defer')&&script[1].startsWith('/js/'),'only deferred local JS '+path);

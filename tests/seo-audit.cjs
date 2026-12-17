@@ -103,12 +103,25 @@ for(const lang of langs){
  const prefix=lang==='es'?'':lang+'/';
  const partner=fs.readFileSync(prefix+'partners.html','utf8');
  const hub=fs.readFileSync(prefix+'index.html','utf8');
- assert.ok(hub.includes('href="/'+prefix+'partners.html"'));
+ assert.ok(hub.includes('href="/'+prefix+'partners"'));
  assert.ok(partner.includes('<html lang="'+lang+'">'));
- assert.ok(partner.includes('<link rel="canonical" href="'+base+prefix+'partners.html">'));
+ assert.ok(partner.includes('<link rel="canonical" href="'+base+prefix+'partners">'));
  const targets=[...partner.matchAll(/<li><a href="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(targets.length,14);assert.equal(new Set(targets).size,14);assert.ok(!targets.includes(base));
  assert.match(partner,/simulat|simulaci|similasyon/i);
- for(const l of [...langs,'x-default']){const path=(l==='es'||l==='x-default'?'':l+'/')+'partners.html';assert.ok(partner.includes('hreflang="'+l+'" href="'+base+path+'"'));assert.ok(sitemap.includes('<loc>'+base+prefix+'partners.html</loc>'));}
+ for(const l of [...langs,'x-default']){const path=(l==='es'||l==='x-default'?'':l+'/')+'partners';assert.ok(partner.includes('hreflang="'+l+'" href="'+base+path+'"'));assert.ok(sitemap.includes('<loc>'+base+prefix+'partners</loc>'));}
 }
 console.log('PARTNERS PASS: five languages and 14 distinct projects each');
+
+// The initial HTML must already be readable and crawlable before application JavaScript executes.
+const dict=require('node:vm').runInNewContext('('+home.match(/const I=(\{[\s\S]*?\n\});\nconst \$/)[1]+')');
+for(const lang of langs){
+ const prefix=lang==='es'?'':lang+'/';
+ const html=fs.readFileSync(prefix+'index.html','utf8');
+ const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ assert.ok(html.includes('<h1 data-i="headline">'+esc(dict[lang].headline)+'</h1>'));
+ const cards=html.match(/<div class="cards" id="cards">([\s\S]*?)<\/div>/)[1];
+ for(const code of codes)assert.ok(cards.includes('href="/'+prefix+'airports/'+code+'/"'),'pre-JS airport link '+lang+' '+code);
+}
+assert.match(fs.readFileSync('404.html','utf8'),/name="robots" content="noindex"/);
+console.log('Static localized heading, all 35 direct airport links and noindex 404 verified.');
