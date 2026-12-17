@@ -127,7 +127,7 @@ jobs:
           root=ET.fromstring(Path('/tmp/vuelosrd-sitemap.xml').read_bytes())
           urls=[e.text for e in root.findall('.//s:loc',ns)]
           expected=[uri(lang) for lang in langs]+[uri(lang,code) for code in codes for lang in langs]
-          expected += [uri(lang)+'partners.html' for lang in langs]
+          expected += [uri(lang)+'partners' for lang in langs]
           assert len(urls)==45 and set(urls)==set(expected),f'Cloudflare sitemap URLs wrong: {len(urls)}'
           for lang in ('en','de','fr','ht'):
               html=Path(f'/tmp/vuelosrd-{lang}.html').read_text(encoding='utf-8')
