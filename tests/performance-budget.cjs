@@ -12,7 +12,7 @@ assert.ok(html.includes("img.fetchPriority='low'"),'below-the-fold airline logos
 assert.ok(html.includes('img.width=120;img.height=64'),'airline directory intrinsic dimensions required');
 assert.ok(html.includes('img.width=42;img.height=25'),'airline chip intrinsic dimensions required');
 // Only local, deferred scripts are allowed: no synchronous third-party render blockers.
-const externalScripts=[...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/g)];
+const externalScripts=[...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)];
 for(const match of externalScripts){
  assert.ok(match[0].includes(' defer'), 'External script must be deferred: '+match[1]);
  assert.ok(match[1].startsWith('/js/')&&!match[1].includes('..'),'Only same-origin /js/ assets permitted: '+match[1]);
@@ -35,7 +35,7 @@ for(const lang of languages.filter(x=>x!=='es')){
  const path=lang+'/index.html',document=fs.readFileSync(path,'utf8');
  // Locale routes now provide the same complete application, not static guides.
  assert.ok(bytes(document)<250*1024,'Interactive locale exceeds same 250KiB budget '+path);
- const normalizeLocaleBody=s=>s.slice(s.indexOf('<style>')).replace(/(<([a-z][a-z0-9]*)\b[^>]*\bdata-i="[^"]+"[^>]*>)[^<]*(<\/\2>)/gi,'$1LOCALIZED$3').replace(/href="\/(?:en\/|de\/|fr\/|ht\/)?airports\//g,'href="/airports/').replace(/^[\s\S]*?<\/head>/i,h=>h.replace(/<meta (?:property="og:(?:title|description|url)"|name="twitter:(?:title|description)") content="[^"]*">/g,'')).replace(/(<span id="project-network-label">)[^<]*(<\/span>)/g,'$1LOCALIZED$2').replace(/(<a id="project-network-link" href=")[^"]*(">)[^<]*(<\/a>)/g,'$1LOCALIZED$2LOCALIZED$3');
+ const normalizeLocaleBody=s=>s.slice(s.indexOf('<style>')).replace(/(<([a-z][a-z0-9]*)\b[^>]*\bdata-i="[^"]+"[^>]*>)[^<]*(<\/\2>)/gi,'$1LOCALIZED$3').replace(/href="\/(?:en\/|de\/|fr\/|ht\/)?airports\//g,'href="/airports/').replace(/^[\s\S]*?<\/head>/i,h=>h.replace(/<meta (?:property="og:(?:title|description|url)"|name="twitter:(?:title|description)") content="[^"]*">/g,'')).replace(/(<span id="project-network-label">)[^<]*(<\/span>)/g,'$1LOCALIZED$2').replace(/(<a id="project-network-link" href=")[^"]*(">)[^<]*(<\/a>)/g,'$1LOCALIZED$2LOCALIZED$3').replace(/(<span id="project-contact-fallback-label">)[^<]*(<\/span>)/g,'$1LOCALIZED$2').replace(/(<a id="project-contact-link" href=")[^"]*("[^>]*>)[^<]*(<\/a>)/g,'$1LOCALIZED$2LOCALIZED$3');
  assert.equal(document.match(/<script>\s*[\s\S]*?<\/script>/)[0],html.match(/<script>\s*[\s\S]*?<\/script>/)[0],'identical interactive JavaScript '+path);
  assert.equal(normalizeLocaleBody(document),normalizeLocaleBody(html),'identical application body except localized static network link '+path);
  assert.ok(document.includes('id="project-network-link" href="/'+lang+'/partners"'),'localized static network link '+path);

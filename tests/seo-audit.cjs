@@ -54,7 +54,7 @@ for(const code of groups){
    assert.ok(html.includes('action="/#flightTitle" method="get"'),'no-cost first-party GET flight preparation '+canonical);
    assert.ok(html.includes('name="lang" value="'+lang+'"'),'language sent through flight form '+canonical);
    assert.ok(html.includes('name="airport" value="'+code.toUpperCase()+'"'),'airport sent through flight form '+canonical);
-   assert.ok(html.includes('name="flight"')&&html.includes('pattern="[A-Za-z0-9]{2,3}'),'bounded flight entry '+canonical);
+   assert.ok(html.includes('name="flight"')&&html.includes('pattern="(?:[A-Za-z][A-Za-z0-9]|[0-9][A-Za-z]|[A-Za-z]{3})'),'bounded flight entry '+canonical);
    for(const hash of ['#journey-wizard','#passenger-help-title','#travel-assist']){
     assert.ok(html.includes('/?lang='+lang+'&amp;airport='+code.toUpperCase()+hash),'guide link to appropriate live app section '+hash+' '+canonical);
    }
@@ -125,3 +125,37 @@ for(const lang of langs){
 }
 assert.match(fs.readFileSync('404.html','utf8'),/name="robots" content="noindex"/);
 console.log('Static localized heading, all 35 direct airport links and noindex 404 verified.');
+
+// Regression: HTML pattern is parsed under the browser's Unicode Sets (v) flag.
+// Exercise real application functions in an isolated VM, not a fabricated live flight feed.
+const vm=require('node:vm');
+const sandbox={nodes:{},I:dict};
+vm.createContext(sandbox);
+const script=home.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+new vm.Script(script); // complete application must parse
+const fixedScript=fs.readFileSync('index.html','utf8').match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+new vm.Script(fixedScript);
+const functionSource=(name)=>fixedScript.match(new RegExp('function '+name+'\\([^)]*\\)\\{[^\\n]*?\\}(?=;|\\n)'))[0];
+const contactDictionary=fixedScript.match(/const projectContactLabels=\{[^\n]*\};/)[0];
+vm.runInContext("const $=id=>nodes[id]??=( {} );"+contactDictionary+"\n"+['validLocale','updateProjectContact','isFlightNumber'].map(functionSource).join('\n'),sandbox);
+for(const l of langs){
+ assert.equal(vm.runInContext('validLocale('+JSON.stringify(l)+')',sandbox),true);
+ vm.runInContext('updateProjectContact('+JSON.stringify(l)+')',sandbox);
+ const target=new URL(sandbox.nodes['project-contact-link'].href);
+ assert.equal(target.searchParams.get('project'),'vuelosrd');
+ assert.equal(target.searchParams.get('lang'),l);
+ assert.ok(sandbox.nodes['project-contact-link'].textContent);
+ const html=fs.readFileSync(path(l,null),'utf8');
+ assert.ok(html.includes('id="project-contact-link" href="https://website-network-contact.marc-rosemann1.workers.dev/contact?project=vuelosrd&amp;lang='+l+'"'));
+ for(const code of codes){
+  const guide=fs.readFileSync(path(l,code),'utf8');
+  const pattern=guide.match(/\bpattern="([^"]+)"/)[1];
+  const native=new RegExp('^(?:'+pattern+')$','v');
+  for(const input of ['DE 2228','DM1234','B6 123','9W-10','AAL123A'])assert.ok(native.test(input),path(l,code)+': '+input);
+  for(const input of ['12345','NOT-A-FLIGHT','DE','DE12345'])assert.ok(!native.test(input),path(l,code)+': '+input);
+ }
+}
+for(const invalid of ['constructor','__proto__','toString','xx','',null])assert.equal(vm.runInContext('validLocale('+JSON.stringify(invalid)+')',sandbox),false);
+for(const input of ['DE2228','DM1234','B6123','9W10','AAL123A'])assert.equal(vm.runInContext('isFlightNumber('+JSON.stringify(input)+')',sandbox),true);
+for(const input of ['12345','DE','DE12345','NOT-A-FLIGHT'])assert.equal(vm.runInContext('isFlightNumber('+JSON.stringify(input)+')',sandbox),false);
+console.log('REGRESSION PASS: five contact locales, invalid locale rejection, five application flight examples, 35 browser-compatible flight patterns and application syntax.');
